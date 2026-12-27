@@ -1,4 +1,4 @@
-﻿# HopPods Care — Windows System Tray Notifier for KDM-A1 HopPods
+﻿# HopPods Care — Universal Windows System Tray Notifier for Bluetooth Earbuds & Headphones
 # Displays a live Wine & Porcelain battery % badge icon in the taskbar notification area,
 # sends native low/critical/full/connection balloon alerts, and syncs readings to the local dashboard.
 
@@ -167,6 +167,7 @@ function Update-Telemetry([bool]$manual = $false) {
 
     $connected = [bool]$data.connected
     $batt = if ($null -ne $data.batteryPercent) { [int]$data.batteryPercent } else { $null }
+    $devName = if ($data.deviceName -and $data.deviceName -ne 'No Bluetooth Audio Device') { "$($data.deviceName)" } else { 'Bluetooth Audio' }
 
     $iconData = New-BatteryIcon -percent $batt -connected $connected
     $oldHandle = $script:LastIconHandle
@@ -178,14 +179,14 @@ function Update-Telemetry([bool]$manual = $false) {
 
     $timeStr = (Get-Date).ToString('HH:mm')
     if ($connected -and $null -ne $batt) {
-      $statusItem.Text = "KDM-A1 HopPods · $batt% (Connected)"
-      $tip = "KDM-A1 HopPods: $batt% · Updated $timeStr"
+      $statusItem.Text = "$devName · $batt% (Connected)"
+      $tip = "${devName}: $batt% · Updated $timeStr"
     } elseif ($null -ne $batt) {
-      $statusItem.Text = "KDM-A1 HopPods · $batt% (Disconnected)"
-      $tip = "KDM-A1 HopPods: Disconnected (last $batt%)"
+      $statusItem.Text = "$devName · $batt% (Disconnected)"
+      $tip = "${devName}: Disconnected (last $batt%)"
     } else {
-      $statusItem.Text = "KDM-A1 HopPods · Disconnected"
-      $tip = "KDM-A1 HopPods: Not connected"
+      $statusItem.Text = "$devName · Disconnected"
+      $tip = "${devName}: Not connected"
     }
     $notifyIcon.Text = if ($tip.Length -gt 63) { $tip.Substring(0, 63) } else { $tip }
 
@@ -196,20 +197,20 @@ function Update-Telemetry([bool]$manual = $false) {
     if ($null -ne $script:PrevConnected -and $script:PrevConnected -ne $connected -and $settings.notifyConnection) {
       if ($connected) {
         $msg = if ($null -ne $batt) { "Connected · Battery at $batt%" } else { "Connected" }
-        $notifyIcon.ShowBalloonTip(3500, 'KDM-A1 HopPods', $msg, [System.Windows.Forms.ToolTipIcon]::Info)
+        $notifyIcon.ShowBalloonTip(3500, $devName, $msg, [System.Windows.Forms.ToolTipIcon]::Info)
       } else {
-        $notifyIcon.ShowBalloonTip(3000, 'KDM-A1 HopPods', 'Disconnected from Windows Bluetooth.', [System.Windows.Forms.ToolTipIcon]::Info)
+        $notifyIcon.ShowBalloonTip(3000, $devName, 'Disconnected from Windows Bluetooth.', [System.Windows.Forms.ToolTipIcon]::Info)
       }
     }
 
     # Battery threshold alerts (once per discharge/charge cycle)
     if ($connected -and $null -ne $batt) {
       if ($batt -le $settings.criticalBatteryThreshold -and -not $script:CritNotified) {
-        $notifyIcon.ShowBalloonTip(6000, 'HopPods Critical Battery', "Only $batt% battery left. Please place in the charging case.", [System.Windows.Forms.ToolTipIcon]::Warning)
+        $notifyIcon.ShowBalloonTip(6000, 'Critical Battery', "Only $batt% left on $devName. Please charge soon.", [System.Windows.Forms.ToolTipIcon]::Warning)
         $script:CritNotified = $true
         $script:LowNotified = $true
       } elseif ($batt -le $settings.lowBatteryThreshold -and -not $script:LowNotified) {
-        $notifyIcon.ShowBalloonTip(5000, 'HopPods Low Battery', "$batt% battery remaining on KDM-A1 HopPods.", [System.Windows.Forms.ToolTipIcon]::Info)
+        $notifyIcon.ShowBalloonTip(5000, 'Low Battery', "$batt% remaining on $devName.", [System.Windows.Forms.ToolTipIcon]::Info)
         $script:LowNotified = $true
       }
 
@@ -219,7 +220,7 @@ function Update-Telemetry([bool]$manual = $false) {
       }
 
       if ($settings.notifyFullCharge -and $batt -eq 100 -and $null -ne $script:PrevBattery -and $script:PrevBattery -lt 100 -and -not $script:FullNotified) {
-        $notifyIcon.ShowBalloonTip(4000, 'HopPods Fully Charged', 'KDM-A1 HopPods reached 100% battery.', [System.Windows.Forms.ToolTipIcon]::Info)
+        $notifyIcon.ShowBalloonTip(4000, 'Fully Charged', "$devName reached 100% battery.", [System.Windows.Forms.ToolTipIcon]::Info)
         $script:FullNotified = $true
       } elseif ($batt -lt 98) {
         $script:FullNotified = $false
@@ -227,8 +228,8 @@ function Update-Telemetry([bool]$manual = $false) {
     }
 
     if ($manual) {
-      $msg = if ($connected -and $null -ne $batt) { "Current battery: $batt% (Connected)" } elseif ($null -ne $batt) { "Disconnected · Last known: $batt%" } else { "Earbuds are not connected." }
-      $notifyIcon.ShowBalloonTip(3500, 'KDM-A1 HopPods', $msg, [System.Windows.Forms.ToolTipIcon]::Info)
+      $msg = if ($connected -and $null -ne $batt) { "Current battery: $batt% (Connected)" } elseif ($null -ne $batt) { "Disconnected · Last known: $batt%" } else { "No Bluetooth audio device connected." }
+      $notifyIcon.ShowBalloonTip(3500, $devName, $msg, [System.Windows.Forms.ToolTipIcon]::Info)
     }
 
     $script:PrevConnected = $connected
@@ -248,13 +249,13 @@ function Update-Telemetry([bool]$manual = $false) {
 # Build Context Menu
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 
-$statusItem = New-Object System.Windows.Forms.ToolStripMenuItem('KDM-A1 HopPods · Checking…')
+$statusItem = New-Object System.Windows.Forms.ToolStripMenuItem('Bluetooth Audio · Checking…')
 $statusItem.Enabled = $false
 [void]$menu.Items.Add($statusItem)
 
 [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
 
-$openItem = New-Object System.Windows.Forms.ToolStripMenuItem('Open HopPods Dashboard')
+$openItem = New-Object System.Windows.Forms.ToolStripMenuItem('Open Dashboard')
 $openItem.Add_Click({ Open-Dashboard })
 [void]$menu.Items.Add($openItem)
 

@@ -1,4 +1,4 @@
-// Web Audio API Earbud Health Diagnostics Suite v2 for KDM-A1 HopPods
+// Universal Web Audio API Earbud & Headphone Diagnostics Suite
 // Includes: Stereo L/R, 20Hz–18kHz Sweep + FFT/Wave Viz, Pink Noise Match,
 // Bluetooth Latency Tap Test, Bass Rattle, Phase Check, Driver Balance, Mic Loopback & EQ Preview.
 
@@ -409,8 +409,8 @@ async function populateMicDevices() {
       const opt = document.createElement('option');
       opt.value = m.deviceId;
       opt.textContent = m.label || `Microphone (${m.deviceId.slice(0, 8)})`;
-      if (m.label && m.label.toLowerCase().includes('hoppods')) {
-        opt.textContent = `★ ${m.label}`;
+      if (m.label && /headset|hands-free|earbud|airpod|buds|pods|headphone|bluetooth/i.test(m.label)) {
+        opt.textContent = `• ${m.label}`;
       }
       select.appendChild(opt);
     }

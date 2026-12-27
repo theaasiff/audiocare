@@ -358,7 +358,7 @@ function buildTextReport() {
   const bh = latestSnapshot.batteryHealth || {};
   const eh = latestSnapshot.earbudHealth || {};
   const lines = [
-    'KDM-A1 HopPods — Health Report (HopPods Care Studio)',
+    `${t.deviceName || 'Bluetooth Audio Device'} — Health Report (HopPods Care)`,
     `Generated: ${new Date().toLocaleString()}`,
     `MAC Address: ${t.macAddress || latestSnapshot.device?.macAddress || 'N/A'}`,
     `Status: ${t.connected ? 'Connected' : 'Disconnected'}`,
@@ -397,11 +397,13 @@ function renderSnapshot(snap) {
   const eh = snap.earbudHealth || {};
   const settings = snap.settings || {};
 
-  // Print header line
+  const devName = t.deviceName || snap.device?.name || 'Bluetooth Audio Device';
   const printMeta = document.getElementById('printMetaLine');
   if (printMeta) {
-    printMeta.textContent = `Device: ${t.deviceName || 'KDM-A1 HopPods'} · MAC: ${t.macAddress || '—'} · Generated ${new Date().toLocaleString()}`;
+    printMeta.textContent = `Device: ${devName} · MAC: ${t.macAddress || '—'} · Generated ${new Date().toLocaleString()}`;
   }
+  const brandDev = document.getElementById('brandDeviceLabel');
+  if (brandDev) brandDev.textContent = t.deviceName && t.deviceName !== 'No Bluetooth Audio Device' ? t.deviceName : 'All Bluetooth Audio';
 
   // Connection pill
   const connPill = document.getElementById('connectionPill');
@@ -409,13 +411,35 @@ function renderSnapshot(snap) {
   if (connPill && connLabel) {
     if (t.connected) {
       connPill.dataset.state = 'connected';
-      connLabel.textContent = 'KDM-A1 Connected';
+      connLabel.textContent = 'Connected';
     } else if (t.paired) {
       connPill.dataset.state = 'disconnected';
-      connLabel.textContent = 'Paired · Disconnected';
+      connLabel.textContent = 'Disconnected';
     } else {
       connPill.dataset.state = 'disconnected';
-      connLabel.textContent = 'Not Detected';
+      connLabel.textContent = 'No Device Found';
+    }
+  }
+
+  // Dynamic Device Switcher (shows when multiple Bluetooth audio devices exist)
+  const picker = document.getElementById('devicePicker');
+  if (picker) {
+    const devs = Array.isArray(t.availableDevices) ? t.availableDevices : [];
+    if (devs.length > 1) {
+      const sig = devs.map((d) => `${d.macAddress || d.name}:${d.connected ? 1 : 0}:${d.batteryPercent ?? ''}`).join('|');
+      if (picker.dataset.sig !== sig) {
+        picker.dataset.sig = sig;
+        picker.innerHTML = devs
+          .map(
+            (d) =>
+              `<option value="${escapeHtml(d.macAddress || '')}" data-name="${escapeHtml(d.name)}">${escapeHtml(d.name)}${typeof d.batteryPercent === 'number' ? ` (${d.batteryPercent}%)` : ''}${d.connected ? ' ●' : ''}</option>`
+          )
+          .join('');
+      }
+      picker.value = t.macAddress || '';
+      picker.classList.remove('hidden');
+    } else {
+      picker.classList.add('hidden');
     }
   }
 
@@ -444,7 +468,7 @@ function renderSnapshot(snap) {
   }
 
   const devEl = document.getElementById('deviceName');
-  if (devEl) devEl.textContent = t.deviceName || snap.device?.name || 'KDM-A1 HopPods';
+  if (devEl) devEl.textContent = devName;
   document.getElementById('deviceMac').textContent = t.macAddress || snap.device?.macAddress || '—';
   document.getElementById('batteryUpdatedAt').textContent = formatTime(t.batteryUpdatedAt);
   document.getElementById('lastPolledAt').textContent = formatRelative(t.polledAt);
@@ -567,7 +591,7 @@ function renderSnapshot(snap) {
           </tr>`
           )
           .join('')
-      : '<tr><td colspan="4" class="empty-state">Completed sessions appear automatically when HopPods disconnect.</td></tr>';
+      : '<tr><td colspan="4" class="empty-state">Completed sessions appear automatically when your device disconnects.</td></tr>';
   }
 
   const notesList = document.getElementById('notesList');
@@ -657,7 +681,7 @@ function renderSnapshot(snap) {
   const metaGrid = document.getElementById('hardwareMetaGrid');
   if (metaGrid) {
     const meta = [
-      ['Device Name', t.deviceName || 'KDM-A1 HopPods'],
+      ['Device Name', t.deviceName || 'Bluetooth Audio Device'],
       ['Bluetooth Address', t.macAddress || '—'],
       ['Bluetooth Adapter', t.adapter ? `${t.adapter.name} (${t.adapter.status})` : '—'],
       ['Class of Device', t.classOfDevice ? `${t.classOfDevice.label} (${t.classOfDevice.hex})` : '—'],
@@ -783,6 +807,22 @@ function wireEvents() {
   });
 
   document.getElementById('chargeTargetSlider')?.addEventListener('input', updatePlanner);
+
+  document.getElementById('devicePicker')?.addEventListener('change', async (e) => {
+    const sel = e.currentTarget;
+    const opt = sel.options[sel.selectedIndex];
+    if (!opt) return;
+    try {
+      const snap = await apiPost('/api/select-device', {
+        name: opt.dataset.name || opt.textContent,
+        macAddress: sel.value || '',
+      });
+      renderSnapshot(snap);
+      showToast(`Switched to ${opt.dataset.name || 'device'}.`);
+    } catch (err) {
+      showToast(`Switch failed: ${err.message}`);
+    }
+  });
 
   // Theme toggle (Light / Midnight Sapphire Dark)
   document.getElementById('themeToggleBtn')?.addEventListener('click', () => {

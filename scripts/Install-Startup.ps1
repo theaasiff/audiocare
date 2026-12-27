@@ -12,7 +12,7 @@ $Shortcut = $WshShell.CreateShortcut($ShortcutPath)
 $Shortcut.TargetPath = 'wscript.exe'
 $Shortcut.Arguments = "`"$VbsPath`""
 $Shortcut.WorkingDirectory = $RootDir
-$Shortcut.Description = 'HopPods Care — KDM-A1 HopPods Battery & Health Tray Monitor'
+$Shortcut.Description = 'HopPods Care — Universal Bluetooth Battery & Health Tray Monitor'
 $Shortcut.Save()
 
 Write-Output "Startup shortcut created at: $ShortcutPath"

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HopPods Care — KDM-A1 Battery &amp; Audio Utility</title>
+  <title>HopPods Care — Universal Bluetooth Battery &amp; Audio Utility</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -34,7 +34,7 @@
         <div class="brand-text">
           <h1>HopPods Care</h1>
           <span class="brand-sep" aria-hidden="true">/</span>
-          <span class="brand-device">KDM-A1 HopPods</span>
+          <span class="brand-device" id="brandDeviceLabel">All Bluetooth Audio</span>
         </div>
       </div>
 
@@ -103,7 +103,7 @@
 
     <!-- Print Header -->
     <div class="print-header">
-      <h2>KDM-A1 HopPods — Health Report</h2>
+      <h2>Bluetooth Audio — Health Report</h2>
       <p id="printMetaLine">Generated locally by HopPods Care</p>
     </div>
 
@@ -115,12 +115,15 @@
           <div class="hero-main">
             <div class="panel-head">
               <div>
-                <h2 id="deviceName">KDM-A1 HopPods</h2>
-                <p class="subline">Windows Bluetooth HFP · Combined battery readout</p>
+                <h2 id="deviceName">Bluetooth Audio Device</h2>
+                <p class="subline">Works with any Bluetooth earbuds, AirPods, headphones &amp; headsets</p>
               </div>
-              <span class="badge-live" id="battSourceBadge">
-                <span class="live-dot"></span> Live
-              </span>
+              <div class="head-right-controls">
+                <select id="devicePicker" class="device-picker hidden" aria-label="Select Bluetooth audio device"></select>
+                <span class="badge-live" id="battSourceBadge">
+                  <span class="live-dot"></span> Live
+                </span>
+              </div>
             </div>
 
             <div class="hero-body">
@@ -318,7 +321,7 @@
         </section>
 
         <p class="footnote-line">
-          Windows exposes one combined HFP battery percentage for KDM-A1 HopPods. Separate Left / Right / Case levels and hardware cycle counts aren't transmitted over standard Bluetooth.
+          Windows exposes one combined HFP/BLE battery percentage for most earbuds and headphones. Separate Left / Right / Case levels and hardware cycle counts aren't transmitted over standard Bluetooth.
         </p>
       </section>
 
@@ -472,7 +475,7 @@
       <section class="tab-panel" id="tab-diagnostics" role="tabpanel">
         <div class="notice-bar">
           <span class="notice-dot"></span>
-          <p>Set Windows output to <strong>Headphones (KDM-A1 HopPods)</strong> at a comfortable volume before running tests.</p>
+          <p>Set Windows output to <strong>your earbuds or headphones</strong> at a comfortable volume before running tests.</p>
           <button class="btn btn-secondary btn-xs" id="stopAudioBtn" type="button">Stop Sound</button>
         </div>
 
@@ -677,7 +680,7 @@
               <div><span class="test-num">08</span><h3>Microphone Test</h3></div>
               <span class="status-tag" id="chip-mic-check">Not run</span>
             </div>
-            <p class="diag-desc">Choose <strong>Headset (KDM-A1 HopPods)</strong> and speak to verify voice pickup.</p>
+            <p class="diag-desc">Choose <strong>your Bluetooth headset mic</strong> and speak to verify voice pickup.</p>
             <select id="micSelect" class="select-input">
               <option value="">Default Microphone</option>
             </select>
@@ -804,8 +807,8 @@
     </main>
 
     <footer class="footer">
-      <span>HopPods Care · KDM-A1 HopPods</span>
-      <span>Local Windows Utility · No Cloud Upload</span>
+      <span>HopPods Care · Universal Bluetooth Audio Utility</span>
+      <span>100% Local · Works with All Earbuds &amp; Headphones</span>
     </footer>
   </div>
 

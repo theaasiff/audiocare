@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Local battery monitor, health estimator, audio diagnostic suite, and Windows tray notifier for KDM-A1 HopPods",
+  "description": "Universal local Windows Bluetooth earbud & headphone battery monitor, health estimator, audio diagnostic studio, and system tray notifier",
   "scripts": {
     "start": "node server.mjs"
   }

@@ -248,7 +248,7 @@ function computeBatteryHealth(readings, settings) {
       dischargeSegments: 0,
       suddenDrops: [],
       dailyStats: computeDailyStats(readings),
-      message: 'Keep HopPods connected during normal use. Once at least 20% total discharge is logged, your estimated battery health and runtime will appear here.',
+      message: 'Keep your earbuds or headphones connected during normal use. Once at least 20% total discharge is logged, your estimated battery health and runtime will appear here.',
     };
   }
 
@@ -467,7 +467,7 @@ function computeCareInsights(telemetry, batteryHealth, earbudHealth, settings) {
     tips.push({
       tone: 'bad',
       title: `Critical charge (${batt}%)`,
-      detail: 'Frequent deep discharges down to 0% accelerate cell wear. Place your KDM-A1 HopPods in the case soon.',
+      detail: 'Frequent deep discharges down to 0% accelerate cell wear. Charge your earbuds or headphones soon.',
     });
   } else if (batt !== null && batt <= settings.lowBatteryThreshold && telemetry?.connected) {
     tips.push({
@@ -563,12 +563,13 @@ function recordReading(telemetry, force = false) {
   }
 
   if (prevTelemetry) {
+    const devLabel = telemetry.deviceName || state.device.name || 'Bluetooth audio device';
     if (prevTelemetry.connected !== telemetry.connected && state.settings.notifyConnection) {
       pushAlert(
         telemetry.connected ? 'connected' : 'disconnected',
         telemetry.connected
-          ? `KDM-A1 HopPods connected${typeof telemetry.batteryPercent === 'number' ? ` (${telemetry.batteryPercent}%)` : ''}`
-          : 'KDM-A1 HopPods disconnected'
+          ? `${devLabel} connected${typeof telemetry.batteryPercent === 'number' ? ` (${telemetry.batteryPercent}%)` : ''}`
+          : `${devLabel} disconnected`
       );
     }
     if (
@@ -587,7 +588,7 @@ function recordReading(telemetry, force = false) {
         prevTelemetry.batteryPercent < 100 &&
         telemetry.batteryPercent === 100
       ) {
-        pushAlert('full', 'KDM-A1 HopPods reached 100% battery.');
+        pushAlert('full', `${devLabel} reached 100% battery.`);
       }
     }
   }
@@ -644,9 +645,19 @@ function pollTelemetry(force = false) {
   if (inFlightPoll) return inFlightPoll;
   inFlightPoll = (async () => {
     try {
-      const raw = await runPowerShell(PS_READER);
+      const psArgs = [];
+      if (state.device?.name && state.device.name !== 'Bluetooth Earbuds' && state.device.name !== 'No Bluetooth Audio Device') {
+        psArgs.push('-TargetName', state.device.name);
+      }
+      if (state.device?.macAddress) {
+        psArgs.push('-TargetMac', state.device.macAddress);
+      }
+      const raw = await runPowerShell(PS_READER, psArgs);
       if (!raw) throw new Error('Empty telemetry response from Windows PnP.');
       const telemetry = JSON.parse(raw);
+      if (telemetry.deviceName && telemetry.deviceName !== 'No Bluetooth Audio Device') {
+        state.device.name = telemetry.deviceName;
+      }
       recordReading(telemetry, force);
       broadcastSnapshot();
       return telemetry;
@@ -745,6 +756,20 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && pathname === '/api/refresh') {
+      await pollTelemetry(true);
+      return sendJson(res, 200, buildSnapshot());
+    }
+
+    if (req.method === 'POST' && pathname === '/api/select-device') {
+      const body = await readBody(req);
+      const nextName = String(body.name || '').trim().slice(0, 120);
+      const nextMac = String(body.macAddress || '').trim().slice(0, 32);
+      state.device = {
+        name: nextName || 'Bluetooth Earbuds',
+        macAddress: nextMac || null,
+      };
+      state.activeSession = null;
+      saveState();
       await pollTelemetry(true);
       return sendJson(res, 200, buildSnapshot());
     }
@@ -865,6 +890,10 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && pathname === '/api/export') {
       const format = url.searchParams.get('format') || 'json';
+      const slug = String(state.device?.name || 'bluetooth-audio')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'bluetooth-audio';
       if (format === 'csv') {
         const header = 'timestamp,connected,batteryPercent,batteryUpdatedAt,source\n';
         const rows = state.readings
@@ -872,13 +901,13 @@ const server = http.createServer(async (req, res) => {
           .join('\n');
         res.writeHead(200, {
           'Content-Type': 'text/csv; charset=utf-8',
-          'Content-Disposition': 'attachment; filename="kdm-a1-hoppods-history.csv"',
+          'Content-Disposition': `attachment; filename="${slug}-history.csv"`,
         });
         return res.end(header + rows);
       }
       res.writeHead(200, {
         'Content-Type': 'application/json; charset=utf-8',
-        'Content-Disposition': 'attachment; filename="kdm-a1-hoppods-history.json"',
+        'Content-Disposition': `attachment; filename="${slug}-history.json"`,
       });
       return res.end(JSON.stringify(state, null, 2));
     }

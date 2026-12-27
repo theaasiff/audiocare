@@ -328,6 +328,9 @@ html[data-theme='dark'] .moon-ico { display: block; }
 
 .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
 .panel-head.compact { margin-bottom: 14px; }
+.head-right-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.device-picker { height: 28px; padding: 0 8px; font-family: inherit; font-size: 12px; font-weight: 500; color: var(--ink); background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 7px; outline: none; max-width: 210px; cursor: pointer; }
+.device-picker:hover { border-color: var(--border-strong); }
 
 /* Hero Frame with Internal Hairline Split */
 .hero-panel {

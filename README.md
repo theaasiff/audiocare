@@ -1,6 +1,6 @@
 # HopPods Care — Windows Bluetooth Earbud Battery & Audio Utility
 
-A local, **zero-dependency** Windows battery monitor, discharge-based health estimator, 8-test acoustic studio, and taskbar system tray notifier for Bluetooth earbuds (auto-detects any Windows Bluetooth headset exposing HFP battery telemetry — tested on **KDM-A1 HopPods**).
+A local, **zero-dependency** Windows battery monitor, discharge-based health estimator, 8-test acoustic studio, and taskbar system tray notifier that works with **all Windows Bluetooth earbuds, AirPods, headphones, and headsets** (AirPods, Galaxy Buds, Sony, JBL, boAt, OnePlus, Noise, Nothing, Marshall, KDM, etc. — auto-detected via Windows PnP).
 
 ---
 
