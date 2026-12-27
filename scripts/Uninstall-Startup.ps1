@@ -1,8 +1,8 @@
-# Removes HopPods Care Tray Notifier shortcut from the current user's Windows Startup folder.
+# Removes AudioCare Tray Notifier shortcut from the current user's Windows Startup folder.
 $ErrorActionPreference = 'Stop'
 
 $StartupDir = [Environment]::GetFolderPath('Startup')
-$ShortcutPath = Join-Path $StartupDir 'HopPods Care Tray.lnk'
+$ShortcutPath = Join-Path $StartupDir 'AudioCare Tray.lnk'
 
 if (Test-Path $ShortcutPath) {
   Remove-Item $ShortcutPath -Force

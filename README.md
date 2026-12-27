@@ -1,25 +1,25 @@
-# HopPods Care — Windows Bluetooth Earbud Battery & Audio Utility
+# AudioCare — Universal Windows Bluetooth Battery & Audio Utility
 
-A local, **zero-dependency** Windows battery monitor, discharge-based health estimator, 8-test acoustic studio, and taskbar system tray notifier that works with **all Windows Bluetooth earbuds, AirPods, headphones, and headsets** (AirPods, Galaxy Buds, Sony, JBL, boAt, OnePlus, Noise, Nothing, Marshall, KDM, etc. — auto-detected via Windows PnP).
+A local, **zero-dependency** Windows battery monitor, discharge-based health estimator, 8-test acoustic studio, and taskbar system tray notifier that works with **all Windows Bluetooth earbuds, AirPods, headphones, and headsets** (AirPods, Galaxy Buds, Sony, JBL, boAt, OnePlus, Noise, Nothing, Marshall, and more — auto-detected via Windows PnP HFP/BLE).
 
 ---
 
 ## Screenshots
 
 ### 1. Overview & Live Battery Dial (Light)
-![HopPods Care Overview in Light Mode](docs/screenshots/01-overview-light.png)
+![AudioCare Overview in Light Mode](docs/screenshots/01-overview-light.png)
 
 ### 2. Acoustic Test Studio & Oscilloscope (Dark)
-![HopPods Care Earbud Tests Studio in Dark Mode](docs/screenshots/02-earbud-tests-dark.png)
+![AudioCare Earbud Tests Studio in Dark Mode](docs/screenshots/02-earbud-tests-dark.png)
 
 ### 3. Battery Health & 7-Day Analytics
-![HopPods Care Battery Health Analytics](docs/screenshots/03-battery-health-light.png)
+![AudioCare Battery Health Analytics](docs/screenshots/03-battery-health-light.png)
 
 ---
 
 ## Download & Quick Start
 
-1. Download the latest release ZIP from **[Releases](https://github.com/theaasiff/hoppods-care/releases/latest)** (or clone this repo).
+1. Download the latest release ZIP from **[Releases](https://github.com/theaasiff/audiocare/releases/latest)** (or clone this repo).
 2. Extract it anywhere on your Windows 10/11 PC.
 3. Make sure **Node.js v18+** is installed.
 4. Double-click one of the launchers:
@@ -40,8 +40,8 @@ node server.mjs
 
 ## Features
 
-- **Live Windows Bluetooth Telemetry:** Auto-detects connected Bluetooth earbuds exposing Windows PnP battery data (`DEVPKEY_Bluetooth_Battery`), showing battery %, OS report timestamp, MAC address, Class of Device, driver versions, adapter health, and active profiles (`A2DP`, `HFP`, `AVRCP`) streamed over SSE.
-- **Evidence-Based Battery Health:** Logs real discharge history locally in `data/hoppods-telemetry.json`, tracks listening sessions, drain rate (`%/h`), observed charge cycles, 7-day daily usage bars, sudden drop alerts (`≥15%` in `≤12 min`), and estimated full runtime.
+- **Universal Auto-Detect & Device Switcher:** Discovers all paired Bluetooth earbuds, AirPods, headphones, and headsets exposing Windows PnP battery telemetry (`DEVPKEY_Bluetooth_Battery` via Classic HFP, base Bluetooth, or BLE) with a built-in switcher when multiple devices are paired.
+- **Evidence-Based Battery Health:** Logs real discharge history locally in `data/audiocare-telemetry.json`, tracks listening sessions, drain rate (`%/h`), observed charge cycles, 7-day daily usage bars, sudden drop alerts (`≥15%` in `≤12 min`), and estimated full runtime.
 - **8-Test Web Audio Acoustic Suite:**
   1. Left & Right Sound
   2. Frequency Sweep (20 Hz – 18 kHz) with Wave / FFT Bars oscilloscope
@@ -55,11 +55,11 @@ node server.mjs
 - **Optional Windows System Tray Notifier:** Shows live battery badge in the taskbar, sends native low/critical/full/connection notifications, and supports optional Start with Windows.
 
 ## Honest Hardware Limitations
-- Windows exposes **one combined battery percentage** for most earbuds via standard Bluetooth HFP; individual Left / Right / Case levels aren't broadcast over standard Windows APIs.
+- Windows exposes **one combined battery percentage** for most earbuds and headphones via standard Bluetooth HFP/BLE; individual Left / Right / Case levels aren't broadcast over standard Windows APIs.
 - Standard Bluetooth profiles do **not** report hardware cycle count, cell voltage, or design capacity (mAh). Battery health percentages are **estimates** calculated from real local discharge history.
 
 ## Privacy
-- **100% local.** No cloud upload, no tracking, no accounts. All logs live in `data/hoppods-telemetry.json` on your machine.
+- **100% local.** No cloud upload, no tracking, no accounts. All logs live in `data/audiocare-telemetry.json` on your machine.
 
 ## License
 Released under the [MIT License](LICENSE) · Built by **Aasif ([TheAasiff](https://github.com/theaasiff))**.

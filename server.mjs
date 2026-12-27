@@ -11,8 +11,8 @@ const PORT = Number(process.env.PORT || 4173);
 const HOST = '127.0.0.1';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_DIR = path.join(__dirname, 'data');
-const DATA_FILE = path.join(DATA_DIR, 'hoppods-telemetry.json');
-const PS_READER = path.join(__dirname, 'scripts', 'read-hoppods.ps1');
+const DATA_FILE = path.join(DATA_DIR, 'audiocare-telemetry.json');
+const PS_READER = path.join(__dirname, 'scripts', 'read-audio.ps1');
 const STARTUP_INSTALL = path.join(__dirname, 'scripts', 'Install-Startup.ps1');
 const STARTUP_UNINSTALL = path.join(__dirname, 'scripts', 'Uninstall-Startup.ps1');
 const TRAY_VBS = path.join(__dirname, 'Launch-Tray.vbs');
@@ -23,7 +23,7 @@ const STARTUP_LINK = path.join(
   'Start Menu',
   'Programs',
   'Startup',
-  'HopPods Care Tray.lnk'
+  'AudioCare Tray.lnk'
 );
 
 const VALID_DIAG_TESTS = [
@@ -736,7 +736,7 @@ const server = http.createServer(async (req, res) => {
 
   try {
     if (req.method === 'GET' && pathname === '/api/health') {
-      return sendJson(res, 200, { ok: true, service: 'hoppods-care', version: 2, port: PORT });
+      return sendJson(res, 200, { ok: true, service: 'audiocare', version: 2, port: PORT });
     }
 
     if (req.method === 'GET' && pathname === '/api/status') {
@@ -954,7 +954,7 @@ setInterval(() => {
 }, 25000);
 
 server.listen(PORT, HOST, async () => {
-  console.log(`\n  HopPods Care v2 Dashboard running at http://${HOST}:${PORT}`);
+  console.log(`\n  AudioCare Dashboard running at http://${HOST}:${PORT}`);
   console.log(`  Data store: ${DATA_FILE}\n`);
   await pollTelemetry(true);
   schedulePolling();

@@ -1,6 +1,6 @@
 {
-  "name": "hoppods-care",
-  "version": "1.0.0",
+  "name": "audiocare",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Universal local Windows Bluetooth earbud & headphone battery monitor, health estimator, audio diagnostic studio, and system tray notifier",

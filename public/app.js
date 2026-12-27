@@ -353,12 +353,12 @@ function renderProfiles(telemetry) {
 }
 
 function buildTextReport() {
-  if (!latestSnapshot) return 'HopPods Care report unavailable yet.';
+  if (!latestSnapshot) return 'AudioCare report unavailable yet.';
   const t = latestSnapshot.telemetry || {};
   const bh = latestSnapshot.batteryHealth || {};
   const eh = latestSnapshot.earbudHealth || {};
   const lines = [
-    `${t.deviceName || 'Bluetooth Audio Device'} — Health Report (HopPods Care)`,
+    `${t.deviceName || 'Bluetooth Audio Device'} — Health Report (AudioCare)`,
     `Generated: ${new Date().toLocaleString()}`,
     `MAC Address: ${t.macAddress || latestSnapshot.device?.macAddress || 'N/A'}`,
     `Status: ${t.connected ? 'Connected' : 'Disconnected'}`,
@@ -829,7 +829,7 @@ function wireEvents() {
     const html = document.documentElement;
     const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     html.setAttribute('data-theme', next);
-    try { localStorage.setItem('hoppods_theme', next); } catch {}
+    try { localStorage.setItem('audiocare_theme', next); } catch {}
     showToast(next === 'dark' ? 'Dark mode enabled.' : 'Light mode enabled.');
   });
 

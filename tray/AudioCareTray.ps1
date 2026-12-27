@@ -1,4 +1,4 @@
-﻿# HopPods Care — Universal Windows System Tray Notifier for Bluetooth Earbuds & Headphones
+﻿# AudioCare — Universal Windows System Tray Notifier for Bluetooth Earbuds & Headphones
 # Displays a live Wine & Porcelain battery % badge icon in the taskbar notification area,
 # sends native low/critical/full/connection balloon alerts, and syncs readings to the local dashboard.
 
@@ -9,23 +9,23 @@ $ErrorActionPreference = 'SilentlyContinue'
 
 $ScriptDir   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RootDir     = Split-Path -Parent $ScriptDir
-$ReaderPath  = Join-Path $RootDir 'scripts\read-hoppods.ps1'
+$ReaderPath  = Join-Path $RootDir 'scripts\read-audio.ps1'
 $InstallPath = Join-Path $RootDir 'scripts\Install-Startup.ps1'
 $RemovePath  = Join-Path $RootDir 'scripts\Uninstall-Startup.ps1'
-$DataFile    = Join-Path $RootDir 'data\hoppods-telemetry.json'
+$DataFile    = Join-Path $RootDir 'data\audiocare-telemetry.json'
 $DashboardUrl = 'http://127.0.0.1:4173'
-$StartupLink = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup\HopPods Care Tray.lnk'
+$StartupLink = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup\AudioCare Tray.lnk'
 
 # Prevent duplicate tray instances
 $mutexCreated = $false
-$mutex = New-Object System.Threading.Mutex($true, 'Global\HopPodsCareTrayMutex', [ref]$mutexCreated)
+$mutex = New-Object System.Threading.Mutex($true, 'Global\AudioCareTrayMutex', [ref]$mutexCreated)
 if (-not $mutexCreated) {
   exit 0
 }
 
 # Register Win32 icon cleanup once
-if (-not ([System.Management.Automation.PSTypeName]'HopPodsTray.NativeMethods').Type) {
-  Add-Type -Name NativeMethods -Namespace HopPodsTray -MemberDefinition @'
+if (-not ([System.Management.Automation.PSTypeName]'AudioCareTray.NativeMethods').Type) {
+  Add-Type -Name NativeMethods -Namespace AudioCareTray -MemberDefinition @'
     [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError=true)]
     public static extern bool DestroyIcon(System.IntPtr hIcon);
 '@ -ErrorAction SilentlyContinue
@@ -33,7 +33,7 @@ if (-not ([System.Management.Automation.PSTypeName]'HopPodsTray.NativeMethods').
 
 function Add-PnpCleanupIcon([System.IntPtr]$hIcon) {
   if ($hIcon -ne [System.IntPtr]::Zero) {
-    [HopPodsTray.NativeMethods]::DestroyIcon($hIcon) | Out-Null
+    [AudioCareTray.NativeMethods]::DestroyIcon($hIcon) | Out-Null
   }
 }
 
@@ -146,7 +146,7 @@ function Open-Dashboard {
   if ($ok) {
     Start-Process $DashboardUrl
   } else {
-    $notifyIcon.ShowBalloonTip(4000, 'HopPods Care', 'Node.js was not found. Please install Node.js to open the dashboard.', [System.Windows.Forms.ToolTipIcon]::Warning)
+    $notifyIcon.ShowBalloonTip(4000, 'AudioCare', 'Node.js was not found. Please install Node.js to open the dashboard.', [System.Windows.Forms.ToolTipIcon]::Warning)
   }
 }
 
@@ -242,7 +242,7 @@ function Update-Telemetry([bool]$manual = $false) {
       }
     }
   } catch {
-    $notifyIcon.Text = 'HopPods Care: Telemetry error'
+    $notifyIcon.Text = 'AudioCare: Telemetry error'
   }
 }
 
@@ -269,11 +269,11 @@ $startupItem.Add_Click({
   if (Test-Path $StartupLink) {
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $RemovePath
     $startupItem.Checked = $false
-    $notifyIcon.ShowBalloonTip(3000, 'HopPods Care', 'Removed from Windows startup.', [System.Windows.Forms.ToolTipIcon]::Info)
+    $notifyIcon.ShowBalloonTip(3000, 'AudioCare', 'Removed from Windows startup.', [System.Windows.Forms.ToolTipIcon]::Info)
   } else {
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $InstallPath
     $startupItem.Checked = $true
-    $notifyIcon.ShowBalloonTip(3000, 'HopPods Care', 'Enabled: HopPods Care Tray will start with Windows.', [System.Windows.Forms.ToolTipIcon]::Info)
+    $notifyIcon.ShowBalloonTip(3000, 'AudioCare', 'Enabled: AudioCare Tray will start with Windows.', [System.Windows.Forms.ToolTipIcon]::Info)
   }
 })
 [void]$menu.Items.Add($startupItem)
@@ -297,7 +297,7 @@ $notifyIcon = New-Object System.Windows.Forms.NotifyIcon
 $initIcon = New-BatteryIcon -percent $null -connected $false
 $notifyIcon.Icon = $initIcon.Icon
 $script:LastIconHandle = $initIcon.Handle
-$notifyIcon.Text = 'HopPods Care · Starting…'
+$notifyIcon.Text = 'AudioCare · Starting…'
 $notifyIcon.ContextMenuStrip = $menu
 $notifyIcon.Visible = $true
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HopPods Care — Universal Bluetooth Battery &amp; Audio Utility</title>
+  <title>AudioCare — Universal Bluetooth Battery &amp; Audio Utility</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -12,7 +12,7 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('hoppods_theme');
+        var t = localStorage.getItem('audiocare_theme');
         if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
       } catch (e) {}
     })();
@@ -32,7 +32,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1>HopPods Care</h1>
+          <h1>AudioCare</h1>
           <span class="brand-sep" aria-hidden="true">/</span>
           <span class="brand-device" id="brandDeviceLabel">All Bluetooth Audio</span>
         </div>
@@ -104,7 +104,7 @@
     <!-- Print Header -->
     <div class="print-header">
       <h2>Bluetooth Audio — Health Report</h2>
-      <p id="printMetaLine">Generated locally by HopPods Care</p>
+      <p id="printMetaLine">Generated locally by AudioCare</p>
     </div>
 
     <main>
@@ -329,7 +329,7 @@
       <section class="tab-panel" id="tab-battery" role="tabpanel">
         <div class="notice-bar">
           <span class="notice-dot"></span>
-          <p>Bluetooth earbuds do not expose hardware cycle count or mAh capacity. Estimates below are derived exclusively from real readings stored in <code>data/hoppods-telemetry.json</code>.</p>
+          <p>Bluetooth earbuds do not expose hardware cycle count or mAh capacity. Estimates below are derived exclusively from real readings stored in <code>data/audiocare-telemetry.json</code>.</p>
         </div>
 
         <!-- Unified 4-Column Stat Strip (Single Panel, Internal Hairlines!) -->
@@ -807,7 +807,7 @@
     </main>
 
     <footer class="footer">
-      <span>HopPods Care · Universal Bluetooth Audio Utility</span>
+      <span>AudioCare · Universal Bluetooth Audio Utility</span>
       <span>100% Local · Works with All Earbuds &amp; Headphones</span>
     </footer>
   </div>

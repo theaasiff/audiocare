@@ -1,4 +1,4 @@
-﻿# HopPods Care — Universal Windows Bluetooth Audio Telemetry Reader
+﻿# AudioCare — Universal Windows Bluetooth Audio Telemetry Reader
 # Auto-detects ALL paired Bluetooth earbuds, AirPods, headphones, and headsets
 # (Classic HFP Hands-Free AG, base Bluetooth node, and Bluetooth LE battery key).
 param(
