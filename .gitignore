@@ -1,0 +1,11 @@
+# Local runtime data & personal device logs (never commit)
+data/
+dist/
+*.log
+*.tmp
+
+# Dependencies & OS files
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

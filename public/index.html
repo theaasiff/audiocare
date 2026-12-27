@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HopPods Care — KDM-A1 Battery &amp; Audio Utility</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090B'/%3E%3Ccircle cx='23' cy='25' r='6.5' fill='none' stroke='%23FFFFFF' stroke-width='3.5'/%3E%3Cpath d='M23 31.5v13a2.5 2.5 0 0 0 2.5 2.5' stroke='%23FFFFFF' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='41' cy='25' r='6.5' fill='none' stroke='%23FFFFFF' stroke-width='3.5'/%3E%3Cpath d='M41 31.5v13a2.5 2.5 0 0 1-2.5 2.5' stroke='%23FFFFFF' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('hoppods_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Application Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="8" cy="8.5" r="3.2" />
+            <path d="M8 11.7v6.6a1.5 1.5 0 0 0 1.5 1.5" />
+            <circle cx="16" cy="8.5" r="3.2" />
+            <path d="M16 11.7v6.6a1.5 1.5 0 0 1-1.5 1.5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>HopPods Care</h1>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-device">KDM-A1 HopPods</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions no-print">
+        <button class="search-trigger" id="openCmdBtn" type="button" aria-label="Search">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+          </svg>
+          <span>Search</span>
+        </button>
+
+        <button class="icon-btn" id="themeToggleBtn" type="button" title="Toggle theme" aria-label="Toggle theme">
+          <svg class="icon-sm sun-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-sm moon-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <div class="connection-pill" id="connectionPill" data-state="checking">
+          <span class="pulse-dot"></span>
+          <span id="connectionLabel">Checking…</span>
+        </div>
+
+        <button class="btn btn-secondary btn-sm" id="refreshBtn" type="button">
+          <svg class="icon-sm" id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- Frosted Sticky Navigation Bar with Sliding Pill -->
+    <div class="nav-deck no-print">
+      <nav class="tab-bar" id="tabBar" role="tablist" aria-label="Main sections">
+        <div class="tab-slider" id="tabSlider" aria-hidden="true"></div>
+        <button class="tab active" role="tab" aria-selected="true" data-tab="overview">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Overview
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="battery">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2"/><path d="M6 10.5v3M10 10.5v3"/></svg>
+          Battery Health
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="diagnostics">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg>
+          Earbud Tests
+          <span class="tab-count" id="tabDiagBadge">0/8</span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="settings">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Alerts &amp; Tray
+        </button>
+      </nav>
+
+      <div class="live-ticker" id="liveTicker">
+        <span class="eq-mini" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Active <strong class="mono" id="liveSessionTimer">00:00:00</strong></span>
+      </div>
+    </div>
+
+    <!-- Print Header -->
+    <div class="print-header">
+      <h2>KDM-A1 HopPods — Health Report</h2>
+      <p id="printMetaLine">Generated locally by HopPods Care</p>
+    </div>
+
+    <main>
+      <!-- TAB: OVERVIEW -->
+      <section class="tab-panel active" id="tab-overview" role="tabpanel">
+        <!-- Unified Architectural Hardware Frame (NOT card-soup!) -->
+        <div class="panel hero-panel">
+          <div class="hero-main">
+            <div class="panel-head">
+              <div>
+                <h2 id="deviceName">KDM-A1 HopPods</h2>
+                <p class="subline">Windows Bluetooth HFP · Combined battery readout</p>
+              </div>
+              <span class="badge-live" id="battSourceBadge">
+                <span class="live-dot"></span> Live
+              </span>
+            </div>
+
+            <div class="hero-body">
+              <div class="battery-ring-wrap">
+                <svg class="battery-ring" viewBox="0 0 240 240" aria-label="Battery percentage gauge">
+                  <defs>
+                    <linearGradient id="accentRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#16A34A" />
+                      <stop offset="100%" stop-color="#15803D" />
+                    </linearGradient>
+                    <linearGradient id="amberRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#D97706" />
+                      <stop offset="100%" stop-color="#B45309" />
+                    </linearGradient>
+                    <linearGradient id="critRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#DC2626" />
+                      <stop offset="100%" stop-color="#B91C1C" />
+                    </linearGradient>
+                  </defs>
+                  <g id="dialTicks" class="dial-ticks"></g>
+                  <circle class="ring-track" cx="120" cy="120" r="90" />
+                  <circle class="ring-progress" id="batteryRingArc" cx="120" cy="120" r="90" stroke="url(#accentRingGrad)" stroke-dasharray="565.49" stroke-dashoffset="565.49" />
+                </svg>
+                <div class="ring-center">
+                  <div class="ring-value"><span id="batteryValue">—</span><small>%</small></div>
+                  <div class="ring-sub" id="batteryStatusText">Checking…</div>
+                </div>
+              </div>
+
+              <div class="hero-meta-col">
+                <div class="earbud-stage" aria-hidden="true">
+                  <svg class="earbud-art" viewBox="0 0 180 96" fill="none">
+                    <g class="pod-float-l">
+                      <ellipse cx="62" cy="30" rx="18" ry="15" fill="url(#podShell)" stroke="var(--pod-stroke)" stroke-width="1.2" />
+                      <ellipse cx="48" cy="29" rx="6.5" ry="9.5" fill="var(--pod-tip)" />
+                      <path d="M62 45c0 16 1 30 3 34 1.4 2.2 6.8 2.2 8.2 0 2-4 2.8-18 2.8-34" fill="url(#podStem)" stroke="var(--pod-stroke)" stroke-width="1.1" />
+                      <circle cx="69" cy="68" r="1.5" fill="var(--ink-subtle)" />
+                    </g>
+                    <g class="pod-float-r">
+                      <ellipse cx="118" cy="30" rx="18" ry="15" fill="url(#podShell)" stroke="var(--pod-stroke)" stroke-width="1.2" />
+                      <ellipse cx="132" cy="29" rx="6.5" ry="9.5" fill="var(--pod-tip)" />
+                      <path d="M104 45c0 16 .8 30 2.8 34 1.4 2.2 6.8 2.2 8.2 0 2-4 3-18 3-34" fill="url(#podStem)" stroke="var(--pod-stroke)" stroke-width="1.1" />
+                      <circle cx="111" cy="68" r="1.5" fill="var(--ink-subtle)" />
+                    </g>
+                    <defs>
+                      <linearGradient id="podShell" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="var(--pod-a)" />
+                        <stop offset="100%" stop-color="var(--pod-b)" />
+                      </linearGradient>
+                      <linearGradient id="podStem" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="var(--pod-b)" />
+                        <stop offset="50%" stop-color="var(--pod-a)" />
+                        <stop offset="100%" stop-color="var(--pod-b)" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+
+                <dl class="kv-list">
+                  <div class="kv-row">
+                    <dt>MAC Address</dt>
+                    <dd class="mac-wrap">
+                      <span class="mono" id="deviceMac">—</span>
+                      <button class="copy-ico-btn no-print" id="copyMacBtn" type="button" title="Copy MAC address">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      </button>
+                    </dd>
+                  </div>
+                  <div class="kv-row"><dt>Last reported</dt><dd id="batteryUpdatedAt">—</dd></div>
+                  <div class="kv-row"><dt>Last checked</dt><dd id="lastPolledAt">—</dd></div>
+                  <div class="kv-row"><dt>Est. time left</dt><dd id="estTimeLeft">Calibrating</dd></div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="action-bar no-print">
+              <button class="action-btn" data-action="launch-tray" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 15h20"/></svg>
+                Open Tray Icon
+              </button>
+              <button class="action-btn" data-action="sound-settings" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                Sound Settings
+              </button>
+              <button class="action-btn" data-action="bluetooth-settings" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
+                Bluetooth
+              </button>
+              <button class="action-btn" id="copyReportBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                Copy Report
+              </button>
+              <button class="action-btn" id="printReportBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Print PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Hairline-Separated Right Rail Metrics -->
+          <aside class="hero-rail">
+            <div class="rail-block">
+              <div class="rail-top">
+                <span class="label">Battery Health</span>
+                <span class="status-tag" id="battHealthTag">Calibrating</span>
+              </div>
+              <div class="rail-metric"><span id="kpiBattHealth">—</span><small id="kpiBattHealthUnit"></small></div>
+              <p class="rail-desc" id="kpiBattHealthDesc">Estimated after 20% discharge logged.</p>
+              <div class="progress-track"><div class="progress-fill" id="kpiCalibrationBar" style="width: 0%"></div></div>
+              <button class="text-link no-print" data-jump="battery" type="button">Open Battery Health →</button>
+            </div>
+
+            <div class="rail-block">
+              <div class="rail-top">
+                <span class="label">Earbud Health</span>
+                <span class="status-tag" id="earbudHealthTag">Not tested</span>
+              </div>
+              <div class="rail-metric"><span id="kpiEarbudHealth">—</span><small id="kpiEarbudHealthUnit"></small></div>
+              <p class="rail-desc" id="kpiEarbudHealthDesc">8 interactive sound, bass, balance &amp; mic tests.</p>
+              <div class="progress-track"><div class="progress-fill" id="kpiDiagBar" style="width: 0%"></div></div>
+              <button class="text-link no-print" data-jump="diagnostics" type="button">Open Earbud Tests →</button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Unified Quick Check Strip (Crisp Monochrome SVG Icons — Zero Emojis!) -->
+        <div class="panel quick-strip no-print">
+          <div class="qs-title">
+            <span class="label">Quick Check</span>
+            <span class="subtle-sm">Instant playback tests</span>
+          </div>
+          <div class="qs-grid">
+            <button class="qs-item" id="qcStereoBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
+              <span><strong>L / R Sound</strong><small>Channel routing</small></span>
+            </button>
+            <button class="qs-item" id="qcBassBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><line x1="12" y1="6" x2="12.01" y2="6"/></svg>
+              <span><strong>Bass Check</strong><small>Rattle &amp; buzz</small></span>
+            </button>
+            <button class="qs-item" id="qcClarityBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12h3M7 8v8M11 5v14M15 8v8M19 10v4M22 12h-1"/></svg>
+              <span><strong>Clarity</strong><small>Pink noise match</small></span>
+            </button>
+            <button class="qs-item" id="qcMicBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              <span><strong>Mic Test</strong><small>Live input meter</small></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Status Notice Strip (Not Card-Soup) -->
+        <div class="insights-row" id="insightsGrid"></div>
+
+        <!-- Two-Column Hairline Sections -->
+        <div class="two-col">
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>Bluetooth Profiles</h3>
+                <p class="subline" id="codBadge">—</p>
+              </div>
+            </div>
+            <div class="profile-list" id="profileGrid"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>Recent Alerts</h3>
+                <p class="subline" id="readingsCountLabel">0 readings saved</p>
+              </div>
+            </div>
+            <div class="feed-list" id="alertsFeed">
+              <p class="empty-state">No alerts yet. Battery and connection events appear here.</p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Battery Timeline -->
+        <section class="panel">
+          <div class="panel-head compact">
+            <div>
+              <h3>Battery Timeline</h3>
+              <p class="subline">Recorded combined battery level over time</p>
+            </div>
+            <div class="range-pills no-print" id="overviewRangePills">
+              <button class="range-btn active" data-range="24h" type="button">24h</button>
+              <button class="range-btn" data-range="7d" type="button">7d</button>
+              <button class="range-btn" data-range="30d" type="button">30d</button>
+              <button class="range-btn" data-range="all" type="button">All</button>
+            </div>
+          </div>
+          <div class="chart-wrap" id="overviewChartWrap"></div>
+        </section>
+
+        <p class="footnote-line">
+          Windows exposes one combined HFP battery percentage for KDM-A1 HopPods. Separate Left / Right / Case levels and hardware cycle counts aren't transmitted over standard Bluetooth.
+        </p>
+      </section>
+
+      <!-- TAB: BATTERY HEALTH -->
+      <section class="tab-panel" id="tab-battery" role="tabpanel">
+        <div class="notice-bar">
+          <span class="notice-dot"></span>
+          <p>Bluetooth earbuds do not expose hardware cycle count or mAh capacity. Estimates below are derived exclusively from real readings stored in <code>data/hoppods-telemetry.json</code>.</p>
+        </div>
+
+        <!-- Unified 4-Column Stat Strip (Single Panel, Internal Hairlines!) -->
+        <div class="panel stats-strip">
+          <div class="stat-cell">
+            <span class="label">Estimated Health</span>
+            <div class="stat-val" id="bhHealth">—</div>
+            <p class="stat-sub" id="bhConfidence">Calibrating</p>
+          </div>
+          <div class="stat-cell">
+            <span class="label">Est. Full Runtime</span>
+            <div class="stat-val" id="bhRuntime">—</div>
+            <p class="stat-sub">vs <span id="bhBaselineLabel">4.5</span>h baseline</p>
+          </div>
+          <div class="stat-cell">
+            <span class="label">Drain Speed</span>
+            <div class="stat-val" id="bhDrainRate">—</div>
+            <p class="stat-sub">While connected</p>
+          </div>
+          <div class="stat-cell">
+            <span class="label">Charge Cycles</span>
+            <div class="stat-val" id="bhCycles">0.00</div>
+            <p class="stat-sub"><span id="bhTrackedDrop">0</span>% dropped · <span id="bhTrackedHrs">0</span>h</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>Battery History</h3>
+                <p class="subline" id="bhMessage">Waiting for discharge data…</p>
+              </div>
+              <div class="header-tools no-print">
+                <div class="range-pills" id="batteryRangePills">
+                  <button class="range-btn active" data-range="24h" type="button">24h</button>
+                  <button class="range-btn" data-range="7d" type="button">7d</button>
+                  <button class="range-btn" data-range="30d" type="button">30d</button>
+                  <button class="range-btn" data-range="all" type="button">All</button>
+                </div>
+                <a class="btn btn-secondary btn-xs" href="/api/export?format=csv">CSV</a>
+                <a class="btn btn-secondary btn-xs" href="/api/export?format=json">JSON</a>
+              </div>
+            </div>
+            <div class="chart-wrap tall" id="batteryChartWrap"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>Daily Battery Used</h3>
+                <p class="subline" id="dailyAvgLabel">Last 7 days</p>
+              </div>
+            </div>
+            <div class="chart-wrap tall" id="dailyBarsWrap"></div>
+          </section>
+        </div>
+
+        <div class="two-col">
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>Charge Time Planner</h3>
+                <p class="subline">Estimate top-up time to your target %</p>
+              </div>
+              <span class="status-tag" id="targetChargeBadge">Target: 85%</span>
+            </div>
+            <div class="planner-control">
+              <div class="balance-labels"><span>Current: <strong class="mono" id="plannerCurrLabel">100%</strong></span><span>Target: <strong class="mono" id="plannerTargetLabel">85%</strong></span></div>
+              <input type="range" id="chargeTargetSlider" min="60" max="100" step="5" value="85" />
+            </div>
+            <div class="planner-result" id="plannerResult">Already at or above your target charge level.</div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>Sudden Drops</h3>
+                <p class="subline">Flags ≥15% drops within 12 minutes</p>
+              </div>
+            </div>
+            <div class="feed-list" id="suddenDropsList">
+              <p class="empty-state">No sudden battery drops detected.</p>
+            </div>
+          </section>
+        </div>
+
+        <div class="two-col">
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>Listening Sessions</h3>
+                <p class="subline" id="sessionsCountLabel">0 completed</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Started</th><th>Duration</th><th>Battery</th><th>Drain/hr</th></tr>
+                </thead>
+                <tbody id="sessionsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>Session Notes</h3>
+                <p class="subline">Log charge times or listening volume</p>
+              </div>
+            </div>
+            <form class="note-form no-print" id="noteForm">
+              <input type="text" id="noteInput" maxlength="240" placeholder="Add a quick note (e.g. Charged to 100%)" required />
+              <button class="btn btn-primary btn-sm" type="submit">Save</button>
+            </form>
+            <div class="feed-list" id="notesList">
+              <p class="empty-state">No notes saved yet.</p>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head compact">
+            <div>
+              <h3>Battery Snapshot Log</h3>
+              <p class="subline">Latest recorded Windows PnP readings</p>
+            </div>
+            <button class="btn btn-danger-ghost btn-xs no-print" id="clearReadingsBtn" type="button">Clear History</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Time</th><th>Status</th><th>Battery</th><th>OS Report Time</th><th>Source</th></tr>
+              </thead>
+              <tbody id="readingsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- TAB: EARBUD TESTS -->
+      <section class="tab-panel" id="tab-diagnostics" role="tabpanel">
+        <div class="notice-bar">
+          <span class="notice-dot"></span>
+          <p>Set Windows output to <strong>Headphones (KDM-A1 HopPods)</strong> at a comfortable volume before running tests.</p>
+          <button class="btn btn-secondary btn-xs" id="stopAudioBtn" type="button">Stop Sound</button>
+        </div>
+
+        <div class="panel toolbar-panel">
+          <div class="volume-control">
+            <label for="masterVolume">Volume</label>
+            <input type="range" id="masterVolume" min="0.02" max="0.65" step="0.01" value="0.22" />
+            <span class="mono" id="masterVolumeLabel">34%</span>
+          </div>
+
+          <div class="eq-strip">
+            <span class="label">Preset</span>
+            <button class="seg-btn active" data-eq="flat" type="button">Flat</button>
+            <button class="seg-btn" data-eq="warm" type="button">Warm</button>
+            <button class="seg-btn" data-eq="vocal" type="button">Vocal</button>
+            <button class="seg-btn" data-eq="bass" type="button">Bass+</button>
+          </div>
+
+          <div class="diag-summary-strip">
+            <span class="status-tag" id="diagScorePill">Score: —</span>
+            <span class="subtle-sm" id="diagCountsLabel">0/8 done · 0 passed</span>
+          </div>
+        </div>
+
+        <div class="progress-inline">
+          <span>Checkup Progress</span>
+          <div class="progress-track wide"><div class="progress-fill" id="checkupProgressBar" style="width: 0%"></div></div>
+          <strong class="mono" id="checkupPctLabel">0%</strong>
+        </div>
+
+        <!-- Clean 2x4 Hairline Diagnostic Matrix -->
+        <div class="diag-matrix">
+          <article class="diag-cell" data-test-card="stereo-lr">
+            <div class="diag-head">
+              <div><span class="test-num">01</span><h3>Left &amp; Right Sound</h3></div>
+              <span class="status-tag" id="chip-stereo-lr">Not run</span>
+            </div>
+            <p class="diag-desc">Confirm both earbuds play on the correct side with clean separation.</p>
+            <div class="pods-visual" aria-hidden="true">
+              <div class="pod-pill" id="podLeft">L</div>
+              <div class="pod-bridge"></div>
+              <div class="pod-pill" id="podRight">R</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-xs" id="playLeftBtn" type="button">Left</button>
+              <button class="btn btn-secondary btn-xs" id="playCenterBtn" type="button">Both</button>
+              <button class="btn btn-secondary btn-xs" id="playRightBtn" type="button">Right</button>
+              <button class="btn btn-primary btn-xs" id="playAltStereoBtn" type="button">Auto L → R</button>
+            </div>
+            <div class="result-bar">
+              <span>Result</span>
+              <button class="verdict-btn pass" data-record="stereo-lr" data-result="pass" type="button">Pass</button>
+              <button class="verdict-btn warn" data-record="stereo-lr" data-result="warn" type="button">Warn</button>
+              <button class="verdict-btn fail" data-record="stereo-lr" data-result="fail" type="button">Fail</button>
+            </div>
+          </article>
+
+          <article class="diag-cell" data-test-card="frequency-sweep">
+            <div class="diag-head">
+              <div><span class="test-num">02</span><h3>Frequency Sweep</h3></div>
+              <span class="status-tag" id="chip-frequency-sweep">Not run</span>
+            </div>
+            <div class="freq-readout">
+              <div><strong class="mono" id="freqValueLabel">1 kHz</strong> <span class="subtle-sm" id="freqBandLabel">· Vocal Midrange</span></div>
+              <div class="viz-toggle">
+                <button class="seg-btn active" data-viz="wave" type="button">Wave</button>
+                <button class="seg-btn" data-viz="fft" type="button">Bars</button>
+              </div>
+            </div>
+            <div class="scope-frame">
+              <canvas class="visualizer" id="freqCanvas" width="480" height="82"></canvas>
+            </div>
+            <input type="range" id="freqSlider" min="20" max="18000" step="10" value="1000" />
+            <div class="preset-row">
+              <button class="preset-btn" data-freq="40" type="button">40Hz</button>
+              <button class="preset-btn" data-freq="100" type="button">100Hz</button>
+              <button class="preset-btn" data-freq="440" type="button">440Hz</button>
+              <button class="preset-btn" data-freq="1000" type="button">1kHz</button>
+              <button class="preset-btn" data-freq="4000" type="button">4kHz</button>
+              <button class="preset-btn" data-freq="10000" type="button">10kHz</button>
+              <button class="preset-btn" data-freq="15000" type="button">15kHz</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-xs" id="toggleToneBtn" type="button">Play Fixed Tone</button>
+              <button class="btn btn-primary btn-xs" id="runSweepBtn" type="button">Run 10s Sweep</button>
+            </div>
+            <div class="result-bar">
+              <span>Result</span>
+              <button class="verdict-btn pass" data-record="frequency-sweep" data-result="pass" type="button">Pass</button>
+              <button class="verdict-btn warn" data-record="frequency-sweep" data-result="warn" type="button">Warn</button>
+              <button class="verdict-btn fail" data-record="frequency-sweep" data-result="fail" type="button">Fail</button>
+            </div>
+          </article>
+
+          <article class="diag-cell" data-test-card="pink-noise">
+            <div class="diag-head">
+              <div><span class="test-num">03</span><h3>Clarity &amp; Mesh Match</h3></div>
+              <span class="status-tag" id="chip-pink-noise">Not run</span>
+            </div>
+            <p class="diag-desc">Pink noise reveals muffling or dust blockage better than sine tones. Compare Left and Right.</p>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-xs" id="pinkLeftBtn" type="button">Left</button>
+              <button class="btn btn-secondary btn-xs" id="pinkRightBtn" type="button">Right</button>
+              <button class="btn btn-primary btn-xs" id="pinkStereoBtn" type="button">Both</button>
+              <button class="btn btn-secondary btn-xs" id="pinkSwapBtn" type="button">Auto L ↔ R</button>
+            </div>
+            <div class="result-bar">
+              <span>Result</span>
+              <button class="verdict-btn pass" data-record="pink-noise" data-result="pass" type="button">Pass</button>
+              <button class="verdict-btn warn" data-record="pink-noise" data-result="warn" type="button">Warn</button>
+              <button class="verdict-btn fail" data-record="pink-noise" data-result="fail" type="button">Fail</button>
+            </div>
+          </article>
+
+          <article class="diag-cell" data-test-card="latency-sync">
+            <div class="diag-head">
+              <div><span class="test-num">04</span><h3>Bluetooth Sync Check</h3></div>
+              <span class="status-tag" id="chip-latency-sync">Not run</span>
+            </div>
+            <p class="diag-desc">Tap on each beep to measure perceived wireless latency and jitter.</p>
+            <div class="latency-stage">
+              <div class="beat-orb" id="beatOrb"></div>
+              <div class="latency-stats">
+                <strong class="mono" id="latencyAvgLabel">— ms</strong>
+                <span class="subtle-sm" id="latencyDetailLabel">Press Start, then tap on each beep</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-xs" id="latencyStartBtn" type="button">Start</button>
+              <button class="btn btn-primary btn-xs" id="latencyTapBtn" type="button" disabled>Tap on Beep</button>
+              <button class="btn btn-secondary btn-xs" id="latencyStopBtn" type="button" disabled>Stop</button>
+            </div>
+            <div class="result-bar">
+              <span>Result</span>
+              <button class="verdict-btn pass" data-record="latency-sync" data-result="pass" type="button">Pass</button>
+              <button class="verdict-btn warn" data-record="latency-sync" data-result="warn" type="button">Warn</button>
+              <button class="verdict-btn fail" data-record="latency-sync" data-result="fail" type="button">Fail</button>
+            </div>
+          </article>
+
+          <article class="diag-cell" data-test-card="bass-rattle">
+            <div class="diag-head">
+              <div><span class="test-num">05</span><h3>Bass &amp; Rattle Check</h3></div>
+              <span class="status-tag" id="chip-bass-rattle">Not run</span>
+            </div>
+            <p class="diag-desc">Controlled sub-bass pulses expose buzzing, rattle, or loose diaphragms.</p>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-xs" id="bass38Btn" type="button">Deep Bass</button>
+              <button class="btn btn-secondary btn-xs" id="bass60Btn" type="button">Punch Bass</button>
+              <button class="btn btn-primary btn-xs" id="bassSequenceBtn" type="button">Full Sequence</button>
+            </div>
+            <div class="result-bar">
+              <span>Result</span>
+              <button class="verdict-btn pass" data-record="bass-rattle" data-result="pass" type="button">Pass</button>
+              <button class="verdict-btn warn" data-record="bass-rattle" data-result="warn" type="button">Warn</button>
+              <button class="verdict-btn fail" data-record="bass-rattle" data-result="fail" type="button">Fail</button>
+            </div>
+          </article>
+
+          <article class="diag-cell" data-test-card="phase-check">
+            <div class="diag-head">
+              <div><span class="test-num">06</span><h3>Phase Alignment</h3></div>
+              <span class="status-tag" id="chip-phase-check">Not run</span>
+            </div>
+            <p class="diag-desc">In-phase sounds focused dead center; out-of-phase sounds wide and hollow.</p>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-xs" id="phaseInBtn" type="button">In-Phase</button>
+              <button class="btn btn-secondary btn-xs" id="phaseOutBtn" type="button">Out-of-Phase</button>
+            </div>
+            <div class="result-bar">
+              <span>Result</span>
+              <button class="verdict-btn pass" data-record="phase-check" data-result="pass" type="button">Pass</button>
+              <button class="verdict-btn warn" data-record="phase-check" data-result="warn" type="button">Warn</button>
+              <button class="verdict-btn fail" data-record="phase-check" data-result="fail" type="button">Fail</button>
+            </div>
+          </article>
+
+          <article class="diag-cell" data-test-card="driver-balance">
+            <div class="diag-head">
+              <div><span class="test-num">07</span><h3>Volume Balance</h3></div>
+              <span class="status-tag" id="chip-driver-balance">Not run</span>
+            </div>
+            <p class="diag-desc">Check whether one earbud sounds quieter and adjust until centered.</p>
+            <div class="balance-wrap">
+              <div class="balance-labels"><span>Left</span><strong class="mono" id="balanceLabel">Center (0)</strong><span>Right</span></div>
+              <input type="range" id="balanceSlider" min="-1" max="1" step="0.05" value="0" />
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-xs" id="balanceTestBtn" type="button">Play Tone</button>
+              <button class="btn btn-secondary btn-xs" id="balanceResetBtn" type="button">Reset</button>
+            </div>
+            <div class="result-bar">
+              <span>Result</span>
+              <button class="verdict-btn pass" data-record="driver-balance" data-result="pass" type="button">Pass</button>
+              <button class="verdict-btn warn" data-record="driver-balance" data-result="warn" type="button">Warn</button>
+              <button class="verdict-btn fail" data-record="driver-balance" data-result="fail" type="button">Fail</button>
+            </div>
+          </article>
+
+          <article class="diag-cell" data-test-card="mic-check">
+            <div class="diag-head">
+              <div><span class="test-num">08</span><h3>Microphone Test</h3></div>
+              <span class="status-tag" id="chip-mic-check">Not run</span>
+            </div>
+            <p class="diag-desc">Choose <strong>Headset (KDM-A1 HopPods)</strong> and speak to verify voice pickup.</p>
+            <select id="micSelect" class="select-input">
+              <option value="">Default Microphone</option>
+            </select>
+            <div class="meter-track"><div class="meter-fill" id="micMeterFill"></div></div>
+            <div class="meter-meta mono"><span id="micLevelLabel">— dB</span><span id="micPeakLabel">Peak: —</span></div>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-xs" id="micStartBtn" type="button">Live Meter</button>
+              <button class="btn btn-primary btn-xs" id="micRecordBtn" type="button">Record 5s</button>
+              <button class="btn btn-secondary btn-xs" id="micStopBtn" type="button" disabled>Stop</button>
+            </div>
+            <audio id="micPlayback" controls class="audio-playback hidden"></audio>
+            <div class="result-bar">
+              <span>Result</span>
+              <button class="verdict-btn pass" data-record="mic-check" data-result="pass" type="button">Pass</button>
+              <button class="verdict-btn warn" data-record="mic-check" data-result="warn" type="button">Warn</button>
+              <button class="verdict-btn fail" data-record="mic-check" data-result="fail" type="button">Fail</button>
+            </div>
+          </article>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head compact">
+            <div>
+              <h3>Saved Test Results</h3>
+              <p class="subline">Timestamped diagnostic history</p>
+            </div>
+            <div class="btn-row no-print">
+              <button class="btn btn-secondary btn-xs" id="copyReportDiagBtn" type="button">Copy Report</button>
+              <button class="btn btn-secondary btn-xs" id="printReportDiagBtn" type="button">Print PDF</button>
+              <button class="btn btn-danger-ghost btn-xs" id="clearDiagBtn" type="button">Clear</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Date</th><th>Test</th><th>Result</th><th>Details</th></tr>
+              </thead>
+              <tbody id="diagnosticsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- TAB: ALERTS & TRAY -->
+      <section class="tab-panel" id="tab-settings" role="tabpanel">
+        <div class="two-col">
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>Battery Preferences</h3>
+                <p class="subline">Polling interval and alert thresholds</p>
+              </div>
+            </div>
+            <form class="settings-form" id="settingsForm">
+              <div class="field-row">
+                <div class="field">
+                  <label for="pollIntervalInput">Check Every (seconds)</label>
+                  <input type="number" id="pollIntervalInput" min="10" max="300" step="5" value="20" />
+                </div>
+                <div class="field">
+                  <label for="baselineRuntimeInput">Expected Runtime (hrs)</label>
+                  <input type="number" id="baselineRuntimeInput" min="1" max="20" step="0.5" value="4.5" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="lowThresholdInput">Low Battery Alert (%)</label>
+                  <input type="number" id="lowThresholdInput" min="5" max="50" step="1" value="20" />
+                </div>
+                <div class="field">
+                  <label for="criticalThresholdInput">Critical Alert (%)</label>
+                  <input type="number" id="criticalThresholdInput" min="5" max="40" step="1" value="10" />
+                </div>
+              </div>
+              <label class="toggle-row">
+                <input type="checkbox" id="notifyFullChargeInput" checked />
+                <span>Notify when battery reaches 100%</span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="notifyConnectionInput" checked />
+                <span>Log connect &amp; disconnect events</span>
+              </label>
+              <div class="btn-row">
+                <button class="btn btn-primary btn-sm" type="submit">Save Preferences</button>
+                <span class="save-feedback" id="settingsFeedback"></span>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <h3>System Tray Icon</h3>
+                <p class="subline">Taskbar battery readout &amp; alerts</p>
+              </div>
+              <span class="status-tag" id="startupStatusTag">Checking…</span>
+            </div>
+            <p class="diag-desc">Runs quietly in your Windows taskbar showing live battery % with low-battery and full-charge notifications.</p>
+            <div class="inset-row">
+              <div>
+                <strong>Start with Windows</strong>
+                <p class="subtle-sm">Launch tray icon automatically on login.</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="toggleStartupBtn" type="button">Enable Startup</button>
+            </div>
+            <div class="btn-row" style="margin-top: 12px;">
+              <button class="btn btn-primary btn-xs" data-action="launch-tray" type="button">Open Tray Icon</button>
+              <button class="btn btn-secondary btn-xs" data-action="bluetooth-settings" type="button">Bluetooth Settings</button>
+              <button class="btn btn-secondary btn-xs" data-action="sound-settings" type="button">Sound Settings</button>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head compact">
+            <div>
+              <h3>Hardware &amp; Drivers</h3>
+              <p class="subline">Windows PnP device metadata</p>
+            </div>
+          </div>
+          <div class="meta-grid" id="hardwareMetaGrid"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>HopPods Care · KDM-A1 HopPods</span>
+      <span>Local Windows Utility · No Cloud Upload</span>
+    </footer>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal-backdrop hidden no-print" id="cmdBackdrop" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="cmd-modal">
+      <div class="cmd-search-row">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="cmdInput" placeholder="Search features, tests, or settings…" autocomplete="off" />
+        <button class="close-btn" id="closeSearchBtn" type="button" aria-label="Close search">✕</button>
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "hoppods-care",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local battery monitor, health estimator, audio diagnostic suite, and Windows tray notifier for KDM-A1 HopPods",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
